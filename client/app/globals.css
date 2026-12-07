@@ -1,6 +1,8 @@
 :root {
   --paper: #f6f8f6;
   --panel: #ffffff;
+  --surface: #f9fafb;
+  --topbar-bg: rgba(255, 255, 255, 0.85);
   --ink: #111827;
   --muted: #6b7280;
   --line: #e5e7eb;
@@ -11,12 +13,27 @@
   --good: #15803d;
   --warn: #b45309;
 }
+[data-theme="dark"] {
+  --paper: #0b100e;
+  --panel: #131b17;
+  --surface: #1a241f;
+  --topbar-bg: rgba(19, 27, 23, 0.88);
+  --ink: #f0f5f2;
+  --muted: #9aa8a0;
+  --line: #25332b;
+  --accent: #3d8b63;
+  --accent-hover: #4ba174;
+  --accent-soft: rgba(61, 139, 99, 0.18);
+  --accent-border: rgba(61, 139, 99, 0.42);
+  --good: #4ade80;
+  --warn: #fbbf24;
+}
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; transition: background 0.2s ease, color 0.2s ease; }
 
 /* Top Navbar */
 .topbar {
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--topbar-bg);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
   position: sticky;
@@ -61,7 +78,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.55
   padding: 7px 14px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--panel);
   color: var(--ink);
   font-size: 0.88rem;
   font-weight: 600;
@@ -163,7 +180,7 @@ p.lead { color: var(--muted); font-size: 1.02rem; margin: 0 auto 24px; max-width
   border-radius: 6px;
   border: 1px solid var(--line);
   color: var(--muted);
-  background: #f9fafb;
+  background: var(--surface);
 }
 .badge-tag.green {
   background: var(--accent-soft);
@@ -172,7 +189,7 @@ p.lead { color: var(--muted); font-size: 1.02rem; margin: 0 auto 24px; max-width
 }
 
 .card-footer {
-  background: #fafbfa;
+  background: var(--surface);
   border-top: 1px solid var(--line);
   padding: 18px 28px;
   display: flex;
@@ -198,7 +215,7 @@ p.lead { color: var(--muted); font-size: 1.02rem; margin: 0 auto 24px; max-width
 
 .tip-box {
   margin-top: 14px;
-  background: #f9fafb;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 10px 12px;
@@ -212,11 +229,11 @@ p.lead { color: var(--muted); font-size: 1.02rem; margin: 0 auto 24px; max-width
 label { display: block; font-weight: 700; font-size: 0.88rem; margin: 16px 0 7px; color: var(--ink); }
 input, select, textarea {
   width: 100%; font: inherit; color: inherit; padding: 11px 13px;
-  border: 1px solid var(--line); border-radius: 12px; background: #f9fafb;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
   font-size: 0.94rem; transition: border-color 0.15s ease, background 0.15s ease;
 }
 input:focus, textarea:focus {
-  background: #ffffff;
+  background: var(--panel);
   border-color: var(--accent);
 }
 input[type="range"] {
@@ -232,10 +249,10 @@ textarea { min-height: 120px; resize: vertical; }
 .chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .chip {
   font: inherit; font-size: 0.85rem; font-weight: 600; padding: 7px 13px; border-radius: 10px; cursor: pointer;
-  border: 1px solid var(--line); background: #ffffff; color: var(--ink);
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
   transition: all 0.15s ease;
 }
-.chip:hover { border-color: var(--accent-border); background: #f9fafb; }
+.chip:hover { border-color: var(--accent-border); background: var(--surface); }
 .chip[aria-pressed="true"] {
   background: var(--accent-soft);
   color: var(--accent);
@@ -251,8 +268,8 @@ textarea { min-height: 120px; resize: vertical; }
 .btn:hover:not(:disabled) { background: var(--accent-hover); }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:disabled { opacity: 0.55; cursor: wait; }
-.btn.ghost { background: #ffffff; color: var(--ink); border: 1px solid var(--line); }
-.btn.ghost:hover:not(:disabled) { background: #f9fafb; border-color: #d1d5db; }
+.btn.ghost { background: var(--panel); color: var(--ink); border: 1px solid var(--line); }
+.btn.ghost:hover:not(:disabled) { background: var(--surface); border-color: var(--accent-border); }
 .error { color: #b91c1c; margin-top: 12px; font-size: 0.9rem; font-weight: 600; }
 
 .progress { display: flex; gap: 6px; margin-bottom: 20px; }
@@ -313,7 +330,7 @@ textarea { min-height: 120px; resize: vertical; }
   padding: 4px 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: #f8fafc;
+  background: var(--surface);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   transition: all 0.2s ease;
@@ -336,7 +353,7 @@ textarea { min-height: 120px; resize: vertical; }
   padding: 8px 16px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--panel);
   color: var(--ink);
   font-weight: 600;
   cursor: pointer;
@@ -344,7 +361,7 @@ textarea { min-height: 120px; resize: vertical; }
   transition: all 0.2s ease;
 }
 .mic-btn:hover {
-  background: #f8fafc;
+  background: var(--surface);
   border-color: var(--muted);
 }
 .mic-btn.active {
@@ -393,7 +410,7 @@ textarea { min-height: 120px; resize: vertical; }
   display: flex;
   align-items: center;
   gap: 16px;
-  background: #f8fafc;
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px;
@@ -441,15 +458,15 @@ textarea { min-height: 120px; resize: vertical; }
   font-size: 0.82rem;
   font-weight: 600;
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--panel);
   border-radius: 6px;
   cursor: pointer;
   color: var(--muted);
 }
 .mode-tab.active {
-  background: var(--ink);
+  background: var(--accent);
   color: #ffffff;
-  border-color: var(--ink);
+  border-color: var(--accent);
 }
 
 textarea.code-editor {
@@ -501,7 +518,7 @@ textarea.code-editor::placeholder {
   margin: 16px 0 24px;
 }
 .metric-card {
-  background: #ffffff;
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 14px 16px;
@@ -526,7 +543,7 @@ textarea.code-editor::placeholder {
 
 /* Score Trend Sparkline */
 .sparkline-container {
-  background: #ffffff;
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 14px 18px;

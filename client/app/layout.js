@@ -1,5 +1,6 @@
 import { Schibsted_Grotesk } from "next/font/google";
 import Link from "next/link";
+import ThemeToggle from "./ThemeToggle";
 import "./globals.css";
 
 const font = Schibsted_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
@@ -11,7 +12,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={font.className}>
         <header className="topbar no-print">
           <div className="topbar-inner">
@@ -19,10 +20,13 @@ export default function RootLayout({ children }) {
               <span className="brand-icon">M</span>
               <span>MockPilot AI</span>
             </Link>
-            <Link href="/#history" className="nav-pill">
-              <span>📊</span>
-              <span>My Reports →</span>
-            </Link>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <ThemeToggle />
+              <Link href="/#history" className="nav-pill">
+                <span>📊</span>
+                <span>My Reports →</span>
+              </Link>
+            </div>
           </div>
         </header>
         <main className="shell">{children}</main>

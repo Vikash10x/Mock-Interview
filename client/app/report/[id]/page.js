@@ -160,7 +160,7 @@ export default function Report() {
               </span>
             </div>
 
-            <p style={{ margin: "8px 0", background: "#f8fafc", padding: "10px 12px", borderRadius: 8 }}>
+            <p style={{ margin: "8px 0", background: "var(--surface)", padding: "10px 12px", borderRadius: 8 }}>
               <span className="muted" style={{ fontWeight: 600 }}>Your Answer: </span>
               {t.answer || "(No answer given)"}
             </p>
