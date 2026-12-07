@@ -1,8 +1,74 @@
 import { Router } from "express";
+import multer from "multer";
+import { PDFParse } from "pdf-parse";
 import Interview from "../models/Interview.js";
 import { generateQuestion, evaluateAnswer, summarizeInterview, generateHint } from "../services/ai.js";
 
 const router = Router();
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 3 * 1024 * 1024 }, // 3MB max
+  fileFilter: (_req, file, cb) => {
+    const isPdf =
+      file.mimetype === "application/pdf" ||
+      file.originalname.toLowerCase().endsWith(".pdf");
+    if (!isPdf) {
+      return cb(new Error("Only PDF files are allowed (max 3MB)."));
+    }
+    cb(null, true);
+  },
+});
+
+// Parse uploaded PDF resume into clean text
+router.post("/parse-resume", (req, res, next) => {
+  upload.single("resume")(req, res, async (err) => {
+    if (err) {
+      if (err.code === "LIMIT_FILE_SIZE") {
+        return res.status(400).json({ error: "PDF file is too large. Maximum size is 3MB." });
+      }
+      return res.status(400).json({ error: err.message || "Invalid file upload." });
+    }
+    if (!req.file) {
+      return res.status(400).json({ error: "Please select a PDF file to upload." });
+    }
+
+    let parser;
+    try {
+      parser = new PDFParse({ data: req.file.buffer });
+      const result = await parser.getText();
+      const cleaned = (result.text || "")
+        .replace(/--\s*\d+\s+of\s+\d+\s*--/g, "")
+        .replace(/\r/g, "")
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
+      if (!cleaned) {
+        return res.status(400).json({
+          error: "Could not extract text from this PDF (it may be a scanned image). Please paste your resume text below.",
+        });
+      }
+
+      res.json({
+        text: cleaned.slice(0, 4000),
+        fileName: req.file.originalname,
+        chars: cleaned.length,
+      });
+    } catch (e) {
+      console.error("PDF parse error:", e);
+      return res.status(400).json({
+        error: "Failed to read PDF file. Please ensure it is a valid, unencrypted PDF.",
+      });
+    } finally {
+      if (parser) {
+        try {
+          await parser.destroy();
+        } catch (_) {}
+      }
+    }
+  });
+});
 
 // Start: naya interview + pehla sawaal
 router.post("/start", async (req, res, next) => {

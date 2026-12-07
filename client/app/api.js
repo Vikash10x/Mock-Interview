@@ -32,6 +32,21 @@ export const getHint = (id) => req(`/${id}/hint`, { method: "POST" });
 export const getInterview = (id) => req(`/${id}`);
 export const getHistory = () => req("");
 
+export async function parseResumePdf(file) {
+  const formData = new FormData();
+  formData.append("resume", file);
+  const res = await fetch(`${BASE}/api/interview/parse-resume`, {
+    method: "POST",
+    headers: {
+      "x-user-id": getUserId(),
+    },
+    body: formData,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Failed to parse PDF resume");
+  return data;
+}
+
 export async function getVisitorCount() {
   const isNew = typeof window !== "undefined" && !sessionStorage.getItem("mock_visited") ? "1" : "0";
   if (typeof window !== "undefined") sessionStorage.setItem("mock_visited", "true");

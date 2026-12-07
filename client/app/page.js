@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { startInterview, getHistory, getVisitorCount } from "./api";
+import { startInterview, getHistory, getVisitorCount, parseResumePdf } from "./api";
 
 const ROLES = [
   "Frontend Developer",
@@ -24,6 +24,11 @@ export default function Setup() {
   const [isTimed, setIsTimed] = useState(false);
   const [resume, setResume] = useState("");
   const [jobDescription, setJobDescription] = useState("");
+  const [pdfName, setPdfName] = useState("");
+  const [pdfParsing, setPdfParsing] = useState(false);
+  const [pdfError, setPdfError] = useState("");
+  const [dragActive, setDragActive] = useState(false);
+  const fileInputRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [history, setHistory] = useState([]);
@@ -33,6 +38,29 @@ export default function Setup() {
     getHistory().then(setHistory).catch(() => {});
     getVisitorCount().then(setVisitorCount).catch(() => {});
   }, []);
+
+  async function handlePdfFile(file) {
+    if (!file) return;
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setPdfError("Please upload a PDF file only.");
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      setPdfError("PDF size must be 3MB or less.");
+      return;
+    }
+    setPdfParsing(true);
+    setPdfError("");
+    try {
+      const data = await parseResumePdf(file);
+      setResume(data.text);
+      setPdfName(data.fileName || file.name);
+    } catch (err) {
+      setPdfError(err.message);
+    } finally {
+      setPdfParsing(false);
+    }
+  }
 
   async function begin() {
     setLoading(true);
@@ -181,21 +209,85 @@ export default function Setup() {
             </label>
             <textarea
               id="jd"
-              style={{ minHeight: 118 }}
+              style={{ minHeight: 104 }}
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
               placeholder='Paste the full job description here...&#10;&#10;e.g. "Frontend Engineer requiring proficiency in React, Next.js, and state management..."'
             />
 
-            <label htmlFor="resume" style={{ marginTop: 14 }}>
-              Your Resume / Key Projects
+            <label style={{ marginTop: 14 }}>
+              Upload Resume <span className="badge-tag green" style={{ marginLeft: 6 }}>PDF</span>
+            </label>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,application/pdf"
+              style={{ display: "none" }}
+              onChange={(e) => handlePdfFile(e.target.files?.[0])}
+            />
+
+            {pdfName ? (
+              <div className="uploaded-file-pill">
+                <span>📄 {pdfName} (Extracted ✓)</span>
+                <button
+                  type="button"
+                  className="speaker-btn"
+                  style={{ padding: "3px 8px", fontSize: "0.75rem" }}
+                  onClick={() => {
+                    setPdfName("");
+                    setResume("");
+                    setPdfError("");
+                    if (fileInputRef.current) fileInputRef.current.value = "";
+                  }}
+                >
+                  ✕ Remove
+                </button>
+              </div>
+            ) : (
+              <div
+                className={`dropzone ${dragActive ? "active" : ""}`}
+                onClick={() => fileInputRef.current?.click()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragActive(true);
+                }}
+                onDragLeave={() => setDragActive(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragActive(false);
+                  handlePdfFile(e.dataTransfer.files?.[0]);
+                }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+              >
+                <div className="dropzone-icon">{pdfParsing ? "⏳" : "⬆️"}</div>
+                <span className="dropzone-title">
+                  {pdfParsing ? "Extracting text from PDF…" : "Click to upload or drag & drop"}
+                </span>
+                <span className="dropzone-sub">PDF only &bull; Maximum 3MB</span>
+              </div>
+            )}
+
+            {pdfError && <p className="error" style={{ marginTop: 6 }}>{pdfError}</p>}
+
+            <div className="or-divider">OR</div>
+
+            <label htmlFor="resume" style={{ marginTop: 4 }}>
+              Quick Self-Description / Paste Resume
             </label>
             <textarea
               id="resume"
-              style={{ minHeight: 118 }}
+              style={{ minHeight: 88 }}
               value={resume}
               onChange={(e) => setResume(e.target.value)}
-              placeholder="Briefly paste your resume skills, experience, or key projects so the AI grills you on what you built..."
+              placeholder="Briefly describe your experience, key skills, or paste resume text if you don't have a PDF handy..."
             />
 
             <div className="tip-box">
