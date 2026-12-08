@@ -18,7 +18,6 @@ const interviewSchema = new mongoose.Schema(
   {
     userId: { type: String, default: "anonymous", index: true },
     role: { type: String, required: true },
-    companyStyle: { type: String, default: "General / Standard" },
     focusTopic: { type: String, default: "" },
     difficulty: { type: String, default: "medium" },
     language: { type: String, default: "English" },

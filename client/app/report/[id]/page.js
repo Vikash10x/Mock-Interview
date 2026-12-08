@@ -80,7 +80,6 @@ export default function Report() {
           <p className="muted" style={{ margin: 0 }}>
             {iv.role}
             {iv.focusTopic ? ` • 🎯 ${iv.focusTopic}` : ""}
-            {iv.companyStyle && iv.companyStyle !== "General / Standard" ? ` • ${iv.companyStyle}` : ""}
             {" "}• {iv.difficulty.toUpperCase()} • {dateFormatted}
           </p>
           <div style={{ display: "flex", alignItems: "center", marginTop: 4 }}>

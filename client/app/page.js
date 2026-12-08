@@ -14,13 +14,6 @@ const ROLES = [
 ];
 const LEVELS = ["easy", "medium", "hard"];
 const LANGS = ["English", "Hinglish", "Hindi"];
-const COMPANY_STYLES = [
-  "General / Standard",
-  "Campus / Service-Based (TCS, Infosys, Wipro)",
-  "Product / FAANG Style (DSA + System Design)",
-  "Startup Style (Practical & Debugging)",
-  "Amazon Leadership Principles (Behavioral)",
-];
 
 const QUICK_TOPICS = [
   "React Hooks",
@@ -35,7 +28,6 @@ const QUICK_TOPICS = [
 export default function Setup() {
   const router = useRouter();
   const [role, setRole] = useState(ROLES[0]);
-  const [companyStyle, setCompanyStyle] = useState(COMPANY_STYLES[0]);
   const [focusTopic, setFocusTopic] = useState("");
   const [difficulty, setDifficulty] = useState("medium");
   const [language, setLanguage] = useState("English");
@@ -90,7 +82,6 @@ export default function Setup() {
     try {
       const data = await startInterview({
         role,
-        companyStyle,
         focusTopic,
         difficulty,
         language,
@@ -152,21 +143,6 @@ export default function Setup() {
                   onClick={() => setRole(r)}
                 >
                   {r}
-                </button>
-              ))}
-            </div>
-
-            <label>Target Company Style</label>
-            <div className="chips">
-              {COMPANY_STYLES.map((cs) => (
-                <button
-                  key={cs}
-                  type="button"
-                  className="chip"
-                  aria-pressed={companyStyle === cs}
-                  onClick={() => setCompanyStyle(cs)}
-                >
-                  {cs}
                 </button>
               ))}
             </div>

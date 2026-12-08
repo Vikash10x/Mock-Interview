@@ -75,7 +75,6 @@ router.post("/start", async (req, res, next) => {
   try {
     const {
       role,
-      companyStyle = "General / Standard",
       focusTopic = "",
       difficulty = "medium",
       language = "English",
@@ -91,7 +90,6 @@ router.post("/start", async (req, res, next) => {
 
     const question = await generateQuestion({
       role,
-      companyStyle,
       focusTopic: cleanTopic,
       difficulty,
       language,
@@ -102,7 +100,6 @@ router.post("/start", async (req, res, next) => {
     const interview = await Interview.create({
       userId,
       role,
-      companyStyle,
       focusTopic: cleanTopic,
       difficulty,
       language,
@@ -132,7 +129,6 @@ router.post("/:id/answer", async (req, res, next) => {
     current.answer = answer.trim();
     current.evaluation = await evaluateAnswer({
       role: interview.role,
-      companyStyle: interview.companyStyle,
       focusTopic: interview.focusTopic,
       difficulty: interview.difficulty,
       language: interview.language,
@@ -151,7 +147,6 @@ router.post("/:id/answer", async (req, res, next) => {
     } else {
       nextQuestion = await generateQuestion({
         role: interview.role,
-        companyStyle: interview.companyStyle,
         focusTopic: interview.focusTopic,
         difficulty: interview.difficulty,
         language: interview.language,
@@ -223,7 +218,7 @@ router.get("/", async (req, res, next) => {
     // Only return interviews matching this specific user
     const filter = userId ? { userId } : { _id: null };
 
-    const list = await Interview.find(filter, "role companyStyle focusTopic difficulty status summary.overallScore createdAt")
+    const list = await Interview.find(filter, "role focusTopic difficulty status summary.overallScore createdAt")
       .sort({ createdAt: -1 })
       .limit(30);
     res.json(list);
