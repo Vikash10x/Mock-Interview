@@ -8,6 +8,7 @@ export default function InterviewRoom() {
   const router = useRouter();
   const [question, setQuestion] = useState("");
   const [companyStyle, setCompanyStyle] = useState("");
+  const [focusTopic, setFocusTopic] = useState("");
   const [language, setLanguage] = useState("English");
   const [index, setIndex] = useState(0);
   const [total, setTotal] = useState(5);
@@ -68,6 +69,7 @@ export default function InterviewRoom() {
       .then((iv) => {
         if (iv.status === "done") return router.replace(`/report/${id}`);
         setCompanyStyle(iv.companyStyle || "");
+        setFocusTopic(iv.focusTopic || "");
         setLanguage(iv.language || "English");
         setIsTimed(Boolean(iv.isTimed));
         setTotal(iv.totalQuestions);
@@ -334,6 +336,9 @@ export default function InterviewRoom() {
             <p className="muted" style={{ margin: 0 }}>Question {index + 1} of {total}</p>
             {companyStyle && companyStyle !== "General / Standard" && (
               <span className="badge-tag green">{companyStyle}</span>
+            )}
+            {focusTopic && (
+              <span className="badge-tag green">🎯 {focusTopic}</span>
             )}
             {isTimed && !feedback && (
               <span

@@ -22,10 +22,21 @@ const COMPANY_STYLES = [
   "Amazon Leadership Principles (Behavioral)",
 ];
 
+const QUICK_TOPICS = [
+  "React Hooks",
+  "Node.js Event Loop",
+  "SQL Queries",
+  "System Design",
+  "JavaScript Async & Closures",
+  "DSA & Complexity",
+  "REST APIs & Auth",
+];
+
 export default function Setup() {
   const router = useRouter();
   const [role, setRole] = useState(ROLES[0]);
   const [companyStyle, setCompanyStyle] = useState(COMPANY_STYLES[0]);
+  const [focusTopic, setFocusTopic] = useState("");
   const [difficulty, setDifficulty] = useState("medium");
   const [language, setLanguage] = useState("English");
   const [totalQuestions, setTotal] = useState(5);
@@ -77,6 +88,7 @@ export default function Setup() {
       const data = await startInterview({
         role,
         companyStyle,
+        focusTopic,
         difficulty,
         language,
         totalQuestions,
@@ -211,10 +223,42 @@ export default function Setup() {
             <input
               id="count"
               type="range"
-              min="3"
+              min="2"
               max="10"
               value={totalQuestions}
               onChange={(e) => setTotal(+e.target.value)}
+            />
+
+            <label htmlFor="focusTopic">
+              🎯 Specific Topic Drill <span className="badge-tag" style={{ marginLeft: 6 }}>Optional</span>
+            </label>
+            <div className="chips" style={{ marginBottom: 8 }}>
+              <button
+                type="button"
+                className="chip"
+                aria-pressed={!focusTopic}
+                onClick={() => setFocusTopic("")}
+              >
+                All Topics (Full Mock)
+              </button>
+              {QUICK_TOPICS.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className="chip"
+                  aria-pressed={focusTopic === t}
+                  onClick={() => setFocusTopic(focusTopic === t ? "" : t)}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+            <input
+              id="focusTopic"
+              type="text"
+              value={focusTopic}
+              onChange={(e) => setFocusTopic(e.target.value)}
+              placeholder="Or type any custom topic (e.g. Redux, Docker, OOPs, Joins)..."
             />
           </div>
 
@@ -447,6 +491,11 @@ export default function Setup() {
                     <span className="muted" style={{ textTransform: "capitalize" }}>
                       ({h.difficulty})
                     </span>
+                    {h.focusTopic && (
+                      <span className="badge-tag green" style={{ marginLeft: 8 }}>
+                        🎯 {h.focusTopic}
+                      </span>
+                    )}
                   </span>
                   <span className="muted" style={{ fontWeight: 700 }}>
                     {h.status === "done" ? (

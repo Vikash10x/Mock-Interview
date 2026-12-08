@@ -126,6 +126,7 @@ const COMPANY_GUIDES = {
 export async function generateQuestion({
   role,
   companyStyle = "General / Standard",
+  focusTopic = "",
   difficulty,
   language,
   resume = "",
@@ -133,6 +134,9 @@ export async function generateQuestion({
   turns = [],
 }) {
   let contextInfo = "";
+  if (focusTopic?.trim()) {
+    contextInfo += `\nSPECIFIC TOPIC DRILL (${focusTopic.trim()}):\nEvery question MUST strictly focus on "${focusTopic.trim()}" — probe deeper concepts, edge cases, and real-world scenarios around this topic. Do NOT drift to unrelated topics.\n`;
+  }
   if (COMPANY_GUIDES[companyStyle]) {
     contextInfo += `\nCompany Interview Style (${companyStyle}):\n${COMPANY_GUIDES[companyStyle]}\n`;
   }
@@ -158,6 +162,7 @@ Language: ${language}. Return ONLY the question text, no numbering, no preamble.
 export async function evaluateAnswer({
   role,
   companyStyle = "General / Standard",
+  focusTopic = "",
   difficulty,
   language,
   resume = "",
@@ -166,6 +171,9 @@ export async function evaluateAnswer({
   answer,
 }) {
   let extraContext = "";
+  if (focusTopic?.trim()) {
+    extraContext += `This is a Specific Topic Drill on "${focusTopic.trim()}". Evaluate technical accuracy on this topic.\n`;
+  }
   if (COMPANY_GUIDES[companyStyle]) {
     extraContext += `Evaluate against ${companyStyle} expectations (${COMPANY_GUIDES[companyStyle]}).\n`;
   }
@@ -190,8 +198,11 @@ Language: ${language}. Return ONLY the hint text.`;
 }
 
 export async function summarizeInterview(interview) {
-  const { role, companyStyle = "General / Standard", language, turns, resume = "", jobDescription = "" } = interview;
+  const { role, companyStyle = "General / Standard", focusTopic = "", language, turns, resume = "", jobDescription = "" } = interview;
   let customContext = "";
+  if (focusTopic?.trim()) {
+    customContext += `Specific Topic Drilled: ${focusTopic.trim()}. Assess their mastery of this topic.\n`;
+  }
   if (COMPANY_GUIDES[companyStyle]) {
     customContext += `Interview Style: ${companyStyle}.\n`;
   }
