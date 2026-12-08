@@ -112,8 +112,30 @@ async function ask(system, user, max_tokens = 2048, isJson = false) {
 const transcript = (turns) =>
   turns.map((t, i) => `Q${i + 1}: ${t.question}\nA${i + 1}: ${t.answer ?? "(not answered)"}`).join("\n\n");
 
-export async function generateQuestion({ role, difficulty, language, resume = "", jobDescription = "", turns = [] }) {
+const COMPANY_GUIDES = {
+  "Campus / Service-Based (TCS, Infosys, Wipro)":
+    "Follow Indian campus & service-based hiring style (TCS, Infosys, Wipro): emphasize core CS fundamentals (OOPs, DBMS, SQL, OS, basic coding logic) and clear project explanation.",
+  "Product / FAANG Style (DSA + System Design)":
+    "Follow top Product / FAANG hiring bar: emphasize algorithmic efficiency (Time/Space complexity), edge cases, scalability, and clean system architecture.",
+  "Startup Style (Practical & Debugging)":
+    "Follow fast-paced Startup hiring style: emphasize practical feature building, debugging real production issues, API/DB trade-offs, and shipping end-to-end.",
+  "Amazon Leadership Principles (Behavioral)":
+    "Follow Amazon Leadership Principles behavioral style: ask STAR-method (Situation, Task, Action, Result) scenario questions testing Ownership, Dive Deep, Bias for Action, and Customer Obsession.",
+};
+
+export async function generateQuestion({
+  role,
+  companyStyle = "General / Standard",
+  difficulty,
+  language,
+  resume = "",
+  jobDescription = "",
+  turns = [],
+}) {
   let contextInfo = "";
+  if (COMPANY_GUIDES[companyStyle]) {
+    contextInfo += `\nCompany Interview Style (${companyStyle}):\n${COMPANY_GUIDES[companyStyle]}\n`;
+  }
   if (resume?.trim()) {
     contextInfo += `\nCandidate Resume/Experience:\n${resume.trim().slice(0, 1500)}\n`;
   }
@@ -122,7 +144,7 @@ export async function generateQuestion({ role, difficulty, language, resume = ""
   }
 
   const system = `You are an expert interviewer for a ${role} position. Difficulty: ${difficulty}.
-${contextInfo ? `${contextInfo}\nTailor your questions to test the candidate against their claimed resume projects and the requirements in the Job Description.` : ""}
+${contextInfo ? `${contextInfo}\nTailor your questions to match this company interview style, the candidate's claimed resume projects, and the Job Description.` : ""}
 Ask exactly ONE clear interview question at a time. Do not repeat earlier topics.
 If the candidate's last answer was weak or interesting, you may ask a follow-up on it.
 Language: ${language}. Return ONLY the question text, no numbering, no preamble.`;
@@ -133,8 +155,20 @@ Language: ${language}. Return ONLY the question text, no numbering, no preamble.
   return (await ask(system, user, 600, false)).trim();
 }
 
-export async function evaluateAnswer({ role, difficulty, language, resume = "", jobDescription = "", question, answer }) {
+export async function evaluateAnswer({
+  role,
+  companyStyle = "General / Standard",
+  difficulty,
+  language,
+  resume = "",
+  jobDescription = "",
+  question,
+  answer,
+}) {
   let extraContext = "";
+  if (COMPANY_GUIDES[companyStyle]) {
+    extraContext += `Evaluate against ${companyStyle} expectations (${COMPANY_GUIDES[companyStyle]}).\n`;
+  }
   if (jobDescription?.trim()) {
     extraContext += `Consider the expectations of this Job Description:\n${jobDescription.trim().slice(0, 800)}\n`;
   }
@@ -156,8 +190,11 @@ Language: ${language}. Return ONLY the hint text.`;
 }
 
 export async function summarizeInterview(interview) {
-  const { role, language, turns, resume = "", jobDescription = "" } = interview;
+  const { role, companyStyle = "General / Standard", language, turns, resume = "", jobDescription = "" } = interview;
   let customContext = "";
+  if (COMPANY_GUIDES[companyStyle]) {
+    customContext += `Interview Style: ${companyStyle}.\n`;
+  }
   if (jobDescription?.trim()) {
     customContext += `Target Job Description:\n${jobDescription.trim().slice(0, 800)}\n`;
   }
@@ -167,7 +204,7 @@ export async function summarizeInterview(interview) {
 
   const system = `You are a senior hiring manager reviewing a mock ${role} interview.
 ${customContext}
-Write in ${language}. In the verdict, mention whether this candidate is ready for this role/JD based on their performance.
+Write in ${language}. In the verdict, mention whether this candidate is ready for this role/company style based on their performance.
 Return ONLY a valid JSON object:
 {"overallScore": <integer 0-100>, "verdict": string (2 sentences), "strengths": [string], "weaknesses": [string], "nextSteps": [string]}`;
   const scores = turns.map((t, i) => `Q${i + 1} score: ${t.evaluation?.score ?? 0}/10`).join("\n");

@@ -78,7 +78,9 @@ export default function Report() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
         <div>
           <p className="muted" style={{ margin: 0 }}>
-            {iv.role} &bull; {iv.difficulty.toUpperCase()} &bull; {dateFormatted}
+            {iv.role}
+            {iv.companyStyle && iv.companyStyle !== "General / Standard" ? ` • ${iv.companyStyle}` : ""}
+            {" "}• {iv.difficulty.toUpperCase()} • {dateFormatted}
           </p>
           <div style={{ display: "flex", alignItems: "center", marginTop: 4 }}>
             <span className="big-score">{s?.overallScore ?? "-"}</span>
