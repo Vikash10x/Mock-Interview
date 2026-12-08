@@ -752,4 +752,40 @@ textarea.code-editor::placeholder {
   font-weight: 700;
 }
 
+/* Sync Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+.modal-card {
+  width: 100%;
+  max-width: 460px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.28);
+}
+.sync-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px dashed var(--accent-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: Consolas, Monaco, monospace;
+  font-size: 0.84rem;
+  color: var(--ink);
+  word-break: break-all;
+}
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

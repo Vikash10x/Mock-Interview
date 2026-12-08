@@ -191,6 +191,31 @@ router.post("/:id/hint", async (req, res, next) => {
   }
 });
 
+// Sync: merge current device interviews into target Sync Code
+router.post("/sync", async (req, res, next) => {
+  try {
+    const currentUserId = req.headers["x-user-id"];
+    const targetUserId = String(req.body?.targetUserId || "").trim();
+
+    if (!targetUserId || targetUserId.length < 6 || targetUserId.length > 80) {
+      return res.status(400).json({ error: "Please enter a valid Sync Code." });
+    }
+
+    let mergedCount = 0;
+    if (currentUserId && currentUserId !== targetUserId && currentUserId !== "anon") {
+      const result = await Interview.updateMany(
+        { userId: currentUserId },
+        { $set: { userId: targetUserId } }
+      );
+      mergedCount = result.modifiedCount || 0;
+    }
+
+    res.json({ syncedUserId: targetUserId, mergedCount });
+  } catch (e) {
+    next(e);
+  }
+});
+
 // History list - user-specific private history
 router.get("/", async (req, res, next) => {
   try {

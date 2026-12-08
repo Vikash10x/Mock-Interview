@@ -54,8 +54,11 @@ export default function Setup() {
   const [visitorCount, setVisitorCount] = useState(null);
 
   useEffect(() => {
-    getHistory().then(setHistory).catch(() => {});
+    const loadHistory = () => getHistory().then(setHistory).catch(() => {});
+    loadHistory();
     getVisitorCount().then(setVisitorCount).catch(() => {});
+    window.addEventListener("mock-sync-updated", loadHistory);
+    return () => window.removeEventListener("mock-sync-updated", loadHistory);
   }, []);
 
   async function handlePdfFile(file) {

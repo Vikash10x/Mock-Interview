@@ -31,6 +31,8 @@ export const sendAnswer = (id, answer) => req(`/${id}/answer`, { method: "POST",
 export const getHint = (id) => req(`/${id}/hint`, { method: "POST" });
 export const getInterview = (id) => req(`/${id}`);
 export const getHistory = () => req("");
+export const syncAccount = (targetUserId) =>
+  req("/sync", { method: "POST", body: JSON.stringify({ targetUserId }) });
 
 export async function parseResumePdf(file) {
   const formData = new FormData();

@@ -1,6 +1,7 @@
 import { Schibsted_Grotesk } from "next/font/google";
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
+import SyncModal from "./SyncModal";
 import "./globals.css";
 
 const font = Schibsted_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
@@ -21,6 +22,7 @@ export default function RootLayout({ children }) {
               <span>MockPilot AI</span>
             </Link>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <SyncModal />
               <ThemeToggle />
               <Link href="/#history" className="nav-pill">
                 <span>📊</span>
