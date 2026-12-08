@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { getUserId, syncAccount } from "./api";
 
 export default function SyncModal() {
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [userId, setUserId] = useState("");
   const [inputCode, setInputCode] = useState("");
   const [status, setStatus] = useState("");
@@ -39,6 +41,7 @@ export default function SyncModal() {
   }, []);
 
   useEffect(() => {
+    setMounted(true);
     const uid = getUserId();
     setUserId(uid);
 
@@ -55,6 +58,16 @@ export default function SyncModal() {
     }
   }, [performSync]);
 
+  // Close on Escape key
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   async function copyText(text, type) {
     try {
       await navigator.clipboard.writeText(text);
@@ -67,6 +80,93 @@ export default function SyncModal() {
     typeof window !== "undefined" && userId
       ? `${window.location.origin}/?sync=${encodeURIComponent(userId)}`
       : "";
+
+  const modalContent =
+    open && mounted
+      ? createPortal(
+          <div
+            className="modal-backdrop"
+            onClick={() => setOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Multi-Device Sync"
+          >
+            <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                <h2 style={{ margin: 0 }}>🔐 Multi-Device Sync</h2>
+                <button
+                  type="button"
+                  className="modal-close-btn"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close sync modal"
+                  title="Close (Esc)"
+                >
+                  ✕
+                </button>
+              </div>
+              <p className="muted" style={{ fontSize: "0.88rem", margin: "0 0 16px" }}>
+                Use your Sync Code or Link to access your interview history &amp; reports on another device (laptop ↔ phone) without creating an account.
+              </p>
+
+              <label style={{ marginTop: 0 }}>Your Current Sync Code</label>
+              <div className="sync-code-box">
+                <span>{userId}</span>
+              </div>
+
+              <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => copyText(userId, "code")}
+                >
+                  {copiedType === "code" ? "✓ Code Copied!" : "📋 Copy Sync Code"}
+                </button>
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => copyText(syncLink, "link")}
+                >
+                  {copiedType === "link" ? "✓ Link Copied!" : "🔗 Copy Magic Sync Link"}
+                </button>
+              </div>
+
+              <div className="or-divider" style={{ margin: "18px 0 10px" }}>
+                LINK ANOTHER DEVICE
+              </div>
+
+              <label htmlFor="syncInput" style={{ marginTop: 0 }}>
+                Paste Sync Code from your other device
+              </label>
+              <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+                <input
+                  id="syncInput"
+                  type="text"
+                  value={inputCode}
+                  onChange={(e) => setInputCode(e.target.value)}
+                  placeholder="e.g. usr_abc123_179..."
+                />
+                <button
+                  type="button"
+                  className="btn"
+                  style={{ marginTop: 0, whiteSpace: "nowrap", padding: "10px 16px" }}
+                  onClick={() => performSync(inputCode)}
+                  disabled={loading || !inputCode.trim()}
+                >
+                  {loading ? "Syncing…" : "🔄 Sync"}
+                </button>
+              </div>
+
+              {status && (
+                <p style={{ color: "var(--good)", fontSize: "0.86rem", fontWeight: 600, marginTop: 12, marginBottom: 0 }}>
+                  ✓ {status}
+                </p>
+              )}
+              {error && <p className="error" style={{ marginBottom: 0 }}>{error}</p>}
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
 
   return (
     <>
@@ -84,88 +184,7 @@ export default function SyncModal() {
         <span>🔐</span>
         <span>Sync</span>
       </button>
-
-      {open && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Multi-Device Sync"
-        >
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-              <h2 style={{ margin: 0 }}>🔐 Multi-Device Sync</h2>
-              <button
-                type="button"
-                className="speaker-btn"
-                onClick={() => setOpen(false)}
-                style={{ padding: "4px 10px" }}
-              >
-                ✕
-              </button>
-            </div>
-            <p className="muted" style={{ fontSize: "0.88rem", margin: "0 0 16px" }}>
-              Use your Sync Code or Link to access your interview history &amp; reports on another device (laptop ↔ phone) without creating an account.
-            </p>
-
-            <label style={{ marginTop: 0 }}>Your Current Sync Code</label>
-            <div className="sync-code-box">
-              <span>{userId}</span>
-            </div>
-
-            <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-              <button
-                type="button"
-                className="chip"
-                onClick={() => copyText(userId, "code")}
-              >
-                {copiedType === "code" ? "✓ Code Copied!" : "📋 Copy Sync Code"}
-              </button>
-              <button
-                type="button"
-                className="chip"
-                onClick={() => copyText(syncLink, "link")}
-              >
-                {copiedType === "link" ? "✓ Link Copied!" : "🔗 Copy Magic Sync Link"}
-              </button>
-            </div>
-
-            <div className="or-divider" style={{ margin: "18px 0 10px" }}>
-              LINK ANOTHER DEVICE
-            </div>
-
-            <label htmlFor="syncInput" style={{ marginTop: 0 }}>
-              Paste Sync Code from your other device
-            </label>
-            <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
-              <input
-                id="syncInput"
-                type="text"
-                value={inputCode}
-                onChange={(e) => setInputCode(e.target.value)}
-                placeholder="e.g. usr_abc123_179..."
-              />
-              <button
-                type="button"
-                className="btn"
-                style={{ marginTop: 0, whiteSpace: "nowrap", padding: "10px 16px" }}
-                onClick={() => performSync(inputCode)}
-                disabled={loading || !inputCode.trim()}
-              >
-                {loading ? "Syncing…" : "🔄 Sync"}
-              </button>
-            </div>
-
-            {status && (
-              <p style={{ color: "var(--good)", fontSize: "0.86rem", fontWeight: 600, marginTop: 12, marginBottom: 0 }}>
-                ✓ {status}
-              </p>
-            )}
-            {error && <p className="error" style={{ marginBottom: 0 }}>{error}</p>}
-          </div>
-        </div>
-      )}
+      {modalContent}
     </>
   );
 }
