@@ -360,7 +360,7 @@ export default function Setup() {
             onClick={begin}
             disabled={loading}
           >
-            {loading ? "Preparing your first question…" : "✨ Start Mock Interview →"}
+            {loading ? "Preparing your first question…" : "Start Mock Interview →"}
           </button>
         </div>
         {error && (
