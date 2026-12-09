@@ -21,12 +21,12 @@ export default function RootLayout({ children }) {
               <span className="brand-icon">M</span>
               <span>MockPilot AI</span>
             </Link>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div className="topbar-actions">
               <SyncModal />
               <ThemeToggle />
               <Link href="/#history" className="nav-pill">
                 <span>📊</span>
-                <span>My Reports →</span>
+                <span><span className="hide-xs">My </span>Reports</span>
               </Link>
             </div>
           </div>
