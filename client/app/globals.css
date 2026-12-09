@@ -30,7 +30,7 @@
 }
 * { box-sizing: border-box; }
 html, body { max-width: 100%; overflow-x: hidden; }
-body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; transition: background 0.2s ease, color 0.2s ease; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; transition: background 0.2s ease, color 0.2s ease; }
 
 /* Top Navbar */
 .topbar {
@@ -102,7 +102,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.55
   color: var(--accent);
 }
 
-.shell { max-width: 1020px; margin: 0 auto; padding: 36px 24px 80px; }
+.shell { max-width: 1020px; width: 100%; flex: 1; margin: 0 auto; padding: 36px 24px 64px; }
 
 /* Hero Section */
 .hero {
@@ -821,6 +821,46 @@ textarea.code-editor::placeholder {
   word-break: break-all;
 }
 
+/* Site Footer */
+.site-footer {
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding: 18px 24px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.site-footer-inner {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.site-footer strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+.footer-link:hover {
+  color: var(--accent);
+}
+
 /* Mobile Responsive Refinements */
 @media (max-width: 640px) {
   .topbar-inner { padding: 10px 14px; }
@@ -854,6 +894,9 @@ textarea.code-editor::placeholder {
   .metric-val { font-size: 1.45rem; }
   .history a { flex-direction: column; align-items: flex-start; gap: 4px; }
   .modal-card { padding: 18px; }
+  .site-footer { padding: 16px 14px; font-size: 0.82rem; }
+  .site-footer-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .footer-links { gap: 14px; }
 }
 
 @media (max-width: 380px) {

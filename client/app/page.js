@@ -492,17 +492,14 @@ export default function Setup() {
         )}
       </section>
 
-      <footer style={{ marginTop: 48, textAlign: "center", borderTop: "1px solid var(--line)", paddingTop: 22 }}>
-        <p className="muted" style={{ fontSize: "0.85rem", margin: "0 0 10px" }}>
-          MockPilot AI &bull; Next.js &bull; Express &bull; Gemini AI
-        </p>
-        {visitorCount !== null && (
+      {visitorCount !== null && (
+        <div style={{ marginTop: 32, textAlign: "center" }}>
           <div className="visitor-badge" title="Total Website Visits">
             <span className="visitor-badge-label">Visitors</span>
             <span className="visitor-badge-count">{visitorCount.toLocaleString()}</span>
           </div>
-        )}
-      </footer>
+        </div>
+      )}
     </>
   );
 }
